@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Overdoze — Чистый тест</title>
+    <style>
+        body {
+            background: #0b0f14;
+            color: #e8edf2;
+            font-family: sans-serif;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .container {
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+        }
+        .glass {
+            background: rgba(20, 27, 36, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 24px;
+            padding: 30px;
+            margin-bottom: 20px;
+        }
+        h1 {
+            font-size: 32px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #f5b342, #f7d98a);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            color: #9aaeb9;
+            margin-bottom: 30px;
+        }
+        button {
+            background: #f5b342;
+            border: none;
+            padding: 14px 30px;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.2s;
+            margin: 8px;
+            color: #0b0f14;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(245, 179, 66, 0.2);
+        }
+        .discord-btn {
+            background: #5865f2;
+            color: white;
+        }
+        .discord-btn:hover {
+            background: #4752c4;
+            box-shadow: 0 8px 24px rgba(88, 101, 242, 0.2);
+        }
+        .test-btn {
+            background: #4caf50;
+            color: white;
+        }
+        .test-btn:hover {
+            background: #388e3c;
+        }
+        #log {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 12px;
+            font-size: 14px;
+            color: #9aaeb9;
+            text-align: left;
+            min-height: 60px;
+            border: 1px solid rgba(255,255,255,0.03);
+        }
+        .error {
+            color: #ff6b6b;
+        }
+        .success {
+            color: #51cf66;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="glass">
+            <h1>◆ Overdoze</h1>
+            <p class="subtitle">Чистый тест — без дублей</p>
+
+            <button id="testBtn">🔐 Тестовая кнопка</button>
+            <button id="discordBtn" class="discord-btn">💬 Discord</button>
+            <button id="supabaseBtn" class="test-btn">📡 Проверить Supabase</button>
+
+            <div id="log">📋 Ожидание действий...</div>
+        </div>
+    </div>
+
+    <!-- ===== ТОЛЬКО ОДИН СКРИПТ ===== -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        // =============================================
+        // 1. ЕДИНСТВЕННОЕ ОБЪЯВЛЕНИЕ SUPABASE
+        // =============================================
+        const SUPABASE_URL = 'https://lztjmgkdxkiobparjngc.supabase.co';
+        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx6dGptZ2tkeGtpb2JwYXJqbmdjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ3NjQzNTIsImV4cCI6MjEwMDM0MDM1Mn0.Jyqfs3tdFUAadNZmxJX7XEwn8Q-JSgopjRpgjhQcJlY';
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        // =============================================
+        // 2. ВСЕ ФУНКЦИИ
+        // =============================================
+        function logMessage(msg, type) {
+            const log = document.getElementById('log');
+            const className = type === 'error' ? 'error' : (type === 'success' ? 'success' : '');
+            log.innerHTML = `<div class="${className}">${msg}</div>` + log.innerHTML;
+        }
+
+        // --- Кнопка 1: Простая проверка ---
+        document.getElementById('testBtn').addEventListener('click', function() {
+            logMessage('✅ Кнопка "Тестовая" сработала!', 'success');
+            alert('✅ Кнопка работает!');
+        });
+
+        // --- Кнопка 2: Discord ---
+        document.getElementById('discordBtn').addEventListener('click', function() {
+            logMessage('🔗 Открываем Discord...');
+            window.open('https://discord.gg/XbzHEGgkP6', '_blank');
+        });
+
+        // --- Кнопка 3: Проверка Supabase ---
+        document.getElementById('supabaseBtn').addEventListener('click', function() {
+            logMessage('🔄 Проверяем подключение к Supabase...');
+            supabase.from('members').select('*').limit(3).then(({ data, error }) => {
+                if (error) {
+                    logMessage('❌ Ошибка Supabase: ' + error.message, 'error');
+                    alert('❌ Ошибка: ' + error.message);
+                } else {
+                    const count = data ? data.length : 0;
+                    logMessage('✅ Подключение к Supabase работает! Найдено записей: ' + count, 'success');
+                    alert('✅ Подключение к Supabase работает!\nНайдено записей: ' + count);
+                }
+            }).catch(err => {
+                logMessage('❌ Ошибка: ' + err.message, 'error');
+                alert('❌ Ошибка: ' + err.message);
+            });
+        });
+
+        // =============================================
+        // 3. ПРОВЕРКА ЗАГРУЗКИ
+        // =============================================
+        logMessage('✅ Страница загружена!', 'success');
+        console.log('✅ Overdoze тест загружен!');
+        console.log('🔑 Supabase подключён:', supabase);
+    </script>
+</body>
+</html>
